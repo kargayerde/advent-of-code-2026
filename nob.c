@@ -19,13 +19,14 @@ typedef struct {
     Lang lang;
 } Subproject;
 
+size_t SUBPROJECT_COUNT = 4;
 Subproject SUBPROJECTS[] = {
     {.path = "day-1", .lang = LANG_LUA},
     {.path = "day-2", .lang = LANG_C},
     {.path = "day-3", .lang = LANG_C},
+    {.path = "day-4", .lang = LANG_C},
 };
 
-size_t SUBPROJECT_COUNT = 3;
 
 int run_subproject_lua(Cmd *cmd, char *subproject_path) {
     cmd_append(cmd, "sh", "-c", "cd \"$0\" && lua ./main.lua", subproject_path);
@@ -43,6 +44,7 @@ int build_and_run_subproject_c(Cmd *cmd, char *subproject_path) {
 
     nob_cc(cmd);       // abstracts away the compiler choice
     nob_cc_flags(cmd); // abstracts away error flags
+    cmd_append(cmd, "-g", "-fsanitize=address,undefined");
 
     char in_file_path[128];
     char out_file_path[128];
