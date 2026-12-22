@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "set.h"
+#include "../lib/set.h"
 
 #define UI64_HASH(v) set_hash_u64((uint64_t)(v))
 #define UI64_EQUALS(a, b) ((a) == (b))

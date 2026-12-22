@@ -1,6 +1,6 @@
 #include <stdio.h>
 #define NOB_IMPLEMENTATION
-#include "lib/nob.h"
+#include "lib/3rd-party/nob.h"
 
 /* UCBSA2P: unnecessarily complicated build system for AoC 2026 puzzles */
 
@@ -19,13 +19,14 @@ typedef struct {
     Lang lang;
 } Subproject;
 
-size_t SUBPROJECT_COUNT = 5;
+size_t SUBPROJECT_COUNT = 6;
 Subproject SUBPROJECTS[] = {
     {.path = "day-1", .lang = LANG_LUA},
     {.path = "day-2", .lang = LANG_C},
     {.path = "day-3", .lang = LANG_C},
     {.path = "day-4", .lang = LANG_C},
     {.path = "day-5", .lang = LANG_C},
+    {.path = "day-6", .lang = LANG_C},
 };
 
 

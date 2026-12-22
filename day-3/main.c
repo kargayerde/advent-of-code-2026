@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "bitset.h"
+#include "../lib/bitset.h"
 
 /*
  * Hashmap ~~was the~~ seemed like the better choice,
@@ -116,29 +116,31 @@ bool check_for_square(Field *field, Vec2 *top_left, Vec2 *top_right, Square *res
     return true;
 }
 
-Vec2 *find_next_tree(Field *field, Vec2 *top_left) {
+bool find_next_tree(Field *field, Vec2 *top_left, Vec2 *result) {
     for (size_t cursor = 0; cursor < field->width * field->height; cursor++) {
-        Vec2 *pos = calloc(1, sizeof(Vec2));
-        if (!get_field_coordinate(field, cursor, pos)) return NULL;
-        if (pos->x == top_left->x && pos->y == top_left->y) continue;
-        if (check_if_tree(field, pos)) return pos;
-    }
-
-    return NULL;
-}
-
-Vec2 *find_next_tree_in_row(Field *field, Vec2 *top_left) {
-    for (size_t cursor = top_left->x + 1; cursor < field->width; cursor++) {
-        Vec2 *pos = calloc(1, sizeof(Vec2));
-        pos->x = cursor;
-        pos->y = top_left->y;
-
-        if (check_if_tree(field, pos)) {
-            return pos;
+        Vec2 pos = {0};
+        if (!get_field_coordinate(field, cursor, &pos)) return false;
+        if (pos.x == top_left->x && pos.y == top_left->y) continue;
+        if (check_if_tree(field, &pos)) {
+            *result = pos;
+            return true;
         }
     }
 
-    return NULL;
+    return false;
+}
+
+bool find_next_tree_in_row(Field *field, Vec2 *top_left, Vec2 *result) {
+    for (size_t cursor = top_left->x + 1; cursor < field->width; cursor++) {
+        Vec2 pos = {.x = cursor, .y = top_left->y};
+
+        if (check_if_tree(field, &pos)) {
+            *result = pos;
+            return true;
+        }
+    }
+
+    return false;
 }
 
 size_t count_grid_aligned_squares(Field *field) {
@@ -148,16 +150,13 @@ size_t count_grid_aligned_squares(Field *field) {
             Vec2 top_left = {.x = x, .y = y};
             if (!check_if_tree(field, &top_left)) continue;
 
-            Vec2 *top_right = find_next_tree_in_row(field, &top_left);
-
-            while (top_right != NULL) {
+            Vec2 top_right = top_left;
+            while (find_next_tree_in_row(field, &top_right, &top_right)) {
                 Square result = {0};
 
-                if (check_for_grid_aligned_square(field, &top_left, top_right, &result)) {
+                if (check_for_grid_aligned_square(field, &top_left, &top_right, &result)) {
                     count++;
                 }
-
-                top_right = find_next_tree_in_row(field, top_right);
             }
         }
     }
@@ -251,6 +250,7 @@ bool solve_part2_examples() {
         }
 
         size_t count = count_all_squares(&example_field);
+        bitset_free(example_field.cells);
         printf("------> Part 2 example %zu: %zu\n", example_number, count);
         if (count == part2_example_answers[example_number - 1]) {
             passed++;
@@ -287,5 +287,6 @@ int main() {
     // solve_part2_examples();
     solve_part_2(&field);
 
+    bitset_free(field.cells);
     return 0;
 }
