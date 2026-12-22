@@ -19,12 +19,13 @@ typedef struct {
     Lang lang;
 } Subproject;
 
-size_t SUBPROJECT_COUNT = 4;
+size_t SUBPROJECT_COUNT = 5;
 Subproject SUBPROJECTS[] = {
     {.path = "day-1", .lang = LANG_LUA},
     {.path = "day-2", .lang = LANG_C},
     {.path = "day-3", .lang = LANG_C},
     {.path = "day-4", .lang = LANG_C},
+    {.path = "day-5", .lang = LANG_C},
 };
 
 
